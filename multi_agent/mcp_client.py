@@ -4,6 +4,8 @@
 # defining them itself. Every call to the data service goes through one
 # circuit breaker (pybreaker): after 3 failures in a row the breaker opens and
 # calls fail fast for 30 seconds instead of hammering a service that is down.
+import json
+import re
 from contextlib import ExitStack
 from functools import partial
 
@@ -22,6 +24,17 @@ def make_breaker() -> pybreaker.CircuitBreaker:
         exclude=[ToolException],  # "No applicant found" etc. means the server works: don't count it
         name="underwriting-mcp",
     )
+
+
+def _parse(tool_output) -> dict:
+    """The tool result is a JSON object (as text, or inside content blocks); a tool error is not."""
+    text = tool_output if isinstance(tool_output, str) else json.dumps(tool_output)
+    match = re.search(r"\{.*\}", text, re.S)
+    if match is None:
+        raise ValueError(f"not a data record: {text[:200]}")
+    data = json.loads(match.group(0))
+    # content blocks wrap the JSON as a string under "text"
+    return json.loads(data["text"]) if isinstance(data.get("text"), str) else data
 
 
 class DataService:
@@ -53,6 +66,15 @@ class DataService:
     def _sync_call(self, mcp_tool):
         # breaker -> portal -> the tool's async coroutine -> the MCP server
         return lambda **args: self.breaker.call(self._portal.call, partial(mcp_tool.coroutine, **args))
+
+    def fetch_file(self, applicant_id: str) -> tuple[dict, dict]:
+        """(applicant profile, credit report) from the MCP server, for the policy check.
+
+        Raises if either is missing (the server returns a tool error, not JSON).
+        """
+        profile = self.by_name["get_applicant_profile"].invoke({"applicant_id": applicant_id})
+        credit = self.by_name["get_credit_report"].invoke({"applicant_id": applicant_id})
+        return _parse(profile), _parse(credit)
 
     def close(self):
         self._stack.close()

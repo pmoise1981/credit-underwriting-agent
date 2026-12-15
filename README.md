@@ -223,7 +223,7 @@ Applicant ID -> [Supervisor: deepagents]  plans with write_todos, reads the borr
 | Resilience | `resilience.py` | Model retry with backoff, fallback to an OpenAI model, tool retry that ends in `DATA UNAVAILABLE` instead of a crash |
 | Specialists | `subagents.py` | income-analyst, credit-analyst, fair-lending-reviewer; each gets only its tools and may not write borrower memory |
 | Supervisor | `supervisor.py` | `create_deep_agent` with planning, `RubricMiddleware` grader, call limit, the pauses, and `submit_decision` |
-| Policy check | `policy.py` | Same hard limits as `config.py` (a test fails if they drift); decides when the officer must review |
+| Policy check | `policy.py` | Same hard limits as `config.py` (a test fails if they drift); reads the file from the MCP server, not the conversation, and sends the case to the officer if it can't check it |
 | Memory | `memory.py` | Checkpointer per case (paused cases survive a restart) and a store with one namespace per borrower |
 | Case runner | `cases.py` | Runs a case and answers pauses (keyboard or scripted officer) |
 | API | `api.py` | FastAPI: API-key roles (intake / officer), `slowapi` rate limits, audit trail from the checkpointer |

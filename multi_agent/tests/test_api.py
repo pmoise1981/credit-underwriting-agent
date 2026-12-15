@@ -35,6 +35,7 @@ def test_api_flow(make_system):
         # 4. Officer approves the memory write -> case completes
         r = client.post(f"/cases/{case_id}/decisions", headers=OFFICER, json={"decisions": [{"type": "approve"}]}).json()
         assert r["status"] == "completed"
+        assert r["decision"] == "escalate"  # the officer's edit is what was recorded
 
         # Nothing is paused any more -> 409
         assert client.post(f"/cases/{case_id}/decisions", headers=OFFICER,
@@ -49,3 +50,13 @@ def test_api_flow(make_system):
         # 6. Rate limit: audit allows 5/minute -> calls past the limit get 429
         codes = [client.get(f"/cases/{case_id}", headers=OFFICER).status_code for _ in range(6)]
         assert codes[-1] == 429
+
+
+def test_run_without_a_decision_is_incomplete():
+    # e.g. the supervisor hit its model-call limit before submit_decision
+    from langchain_core.messages import AIMessage
+
+    from multi_agent.api import case_response
+
+    r = case_response("APP-1001-abc", {"messages": [AIMessage(content="Model call limit reached.")]})
+    assert r["status"] == "incomplete" and r["decision"] is None

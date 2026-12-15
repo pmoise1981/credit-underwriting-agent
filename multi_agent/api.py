@@ -18,7 +18,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from . import settings
-from .cases import case_config, new_case_id, pending_actions, start_input
+from .cases import case_config, final_decision, new_case_id, pending_actions, start_input
 
 
 # ---------------- Auth: API keys mapped to roles ----------------
@@ -54,11 +54,15 @@ class DecisionsIn(BaseModel):
 
 
 def case_response(case_id: str, result: dict) -> dict:
-    """Paused -> what is waiting for approval. Finished -> the supervisor's final answer."""
+    """Paused -> what is waiting for approval. Finished with a recorded decision -> completed.
+    Finished WITHOUT a decision (e.g. the run hit its model-call limit) -> incomplete,
+    so no client treats a case with no recommendation as done."""
     actions = pending_actions(result)
     if actions:
         return {"case_id": case_id, "status": "pending_approval", "pending": actions}
-    return {"case_id": case_id, "status": "completed", "result": result["messages"][-1].content}
+    decision = final_decision(result)
+    status = "completed" if decision else "incomplete"
+    return {"case_id": case_id, "status": status, "decision": decision, "result": result["messages"][-1].content}
 
 
 def create_app(system_factory=None) -> FastAPI:

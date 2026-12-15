@@ -21,6 +21,17 @@ def test_tools_come_from_the_server(mcp_server):
         data.close()
 
 
+def test_fetch_file_reads_the_source_of_record(mcp_server):
+    data = DataService(mcp_server.url)
+    try:
+        applicant, credit = data.fetch_file("APP-1003")
+        assert applicant["loan_amount_requested"] == 75000 and credit["credit_score"] == 780
+        with pytest.raises(Exception):
+            data.fetch_file("APP-9999")  # missing applicant -> error, so the policy check fails closed
+    finally:
+        data.close()
+
+
 def test_unknown_applicant_is_a_tool_error_not_an_outage(mcp_server):
     data = DataService(mcp_server.url)
     try:

@@ -92,7 +92,10 @@ def build_supervisor(*, main_model, grader_model, fallback_model, data: DataServ
         permissions=[FilesystemPermission(operations=["write"], paths=["/memories/**"], mode="interrupt")],
         # an approval that breaks a policy limit, or any decision while the data
         # service is failing, pauses for the credit officer (who may edit it)
-        interrupt_on={"submit_decision": {"allowed_decisions": ["edit"], "when": make_needs_credit_officer(data.breaker)}},
+        interrupt_on={"submit_decision": {
+            "allowed_decisions": ["edit"],
+            "when": make_needs_credit_officer(data.breaker, data.fetch_file),
+        }},
         middleware=[
             TodoListMiddleware(),  # planning
             rubric_grader,  # self-correction

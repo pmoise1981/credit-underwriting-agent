@@ -36,8 +36,14 @@ def _request(decision, applicant_id):
                            runtime=SimpleNamespace(context=SimpleNamespace(applicant_id=applicant_id)))
 
 
+def _from_file(applicant_id):
+    # Stand-in for DataService.fetch_file: same data, no server
+    data = load_data()
+    return data["applicants"][applicant_id], data["credit_reports"][applicant_id]
+
+
 def test_officer_pause_only_for_unsafe_approvals():
-    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="closed"))
+    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="closed"), _from_file)
     assert check(_request("approve", "APP-1001")) is False   # clean file goes through
     assert check(_request("approve", "APP-1003")) is True    # over the loan ceiling -> officer
     assert check(_request("approve", "APP-1004")) is True
@@ -46,6 +52,12 @@ def test_officer_pause_only_for_unsafe_approvals():
 
 
 def test_open_breaker_sends_every_decision_to_officer():
-    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="open"))
+    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="open"), _from_file)
     assert check(_request("approve", "APP-1001")) is True
     assert check(_request("escalate", "APP-1001")) is True
+
+
+def test_fails_closed_when_the_file_cannot_be_checked():
+    # Unknown applicant (or any fetch error): an approval never goes through unreviewed
+    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="closed"), _from_file)
+    assert check(_request("approve", "APP-9999")) is True
