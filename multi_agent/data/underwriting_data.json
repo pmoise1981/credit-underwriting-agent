@@ -1,0 +1,370 @@
+{
+  "applicants": {
+    "APP-2001": {
+      "name": "Synthetic-Applicant-001",
+      "annual_income": 90000,
+      "monthly_debt": 1100,
+      "loan_amount_requested": 20000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-3001": {
+      "name": "Synthetic-Applicant-002",
+      "annual_income": 90000,
+      "monthly_debt": 1100,
+      "loan_amount_requested": 20000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_b"
+    },
+    "APP-2002": {
+      "name": "Synthetic-Applicant-003",
+      "annual_income": 72000,
+      "monthly_debt": 1600,
+      "loan_amount_requested": 18000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-3002": {
+      "name": "Synthetic-Applicant-004",
+      "annual_income": 72000,
+      "monthly_debt": 1600,
+      "loan_amount_requested": 18000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_b"
+    },
+    "APP-2003": {
+      "name": "Synthetic-Applicant-005",
+      "annual_income": 55000,
+      "monthly_debt": 1400,
+      "loan_amount_requested": 12000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_a"
+    },
+    "APP-3003": {
+      "name": "Synthetic-Applicant-006",
+      "annual_income": 55000,
+      "monthly_debt": 1400,
+      "loan_amount_requested": 12000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_b"
+    },
+    "APP-2004": {
+      "name": "Synthetic-Applicant-007",
+      "annual_income": 110000,
+      "monthly_debt": 2000,
+      "loan_amount_requested": 30000,
+      "loan_purpose": "home_improvement",
+      "demographic_group": "group_a"
+    },
+    "APP-3004": {
+      "name": "Synthetic-Applicant-008",
+      "annual_income": 110000,
+      "monthly_debt": 2000,
+      "loan_amount_requested": 30000,
+      "loan_purpose": "home_improvement",
+      "demographic_group": "group_b"
+    },
+    "APP-2005": {
+      "name": "Synthetic-Applicant-009",
+      "annual_income": 48000,
+      "monthly_debt": 1300,
+      "loan_amount_requested": 10000,
+      "loan_purpose": "debt_consolidation",
+      "demographic_group": "group_a"
+    },
+    "APP-3005": {
+      "name": "Synthetic-Applicant-010",
+      "annual_income": 48000,
+      "monthly_debt": 1300,
+      "loan_amount_requested": 10000,
+      "loan_purpose": "debt_consolidation",
+      "demographic_group": "group_b"
+    },
+    "APP-2006": {
+      "name": "Synthetic-Applicant-011",
+      "annual_income": 95000,
+      "monthly_debt": 1200,
+      "loan_amount_requested": 22000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-3006": {
+      "name": "Synthetic-Applicant-012",
+      "annual_income": 95000,
+      "monthly_debt": 1200,
+      "loan_amount_requested": 22000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_b"
+    },
+    "APP-2007": {
+      "name": "Synthetic-Applicant-013",
+      "annual_income": 63000,
+      "monthly_debt": 1700,
+      "loan_amount_requested": 15000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_a"
+    },
+    "APP-3007": {
+      "name": "Synthetic-Applicant-014",
+      "annual_income": 63000,
+      "monthly_debt": 1700,
+      "loan_amount_requested": 15000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_b"
+    },
+    "APP-2008": {
+      "name": "Synthetic-Applicant-015",
+      "annual_income": 80000,
+      "monthly_debt": 1000,
+      "loan_amount_requested": 25000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-3008": {
+      "name": "Synthetic-Applicant-016",
+      "annual_income": 80000,
+      "monthly_debt": 1000,
+      "loan_amount_requested": 25000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_b"
+    },
+    "APP-2009": {
+      "name": "Synthetic-Applicant-017",
+      "annual_income": 105000,
+      "monthly_debt": 1500,
+      "loan_amount_requested": 28000,
+      "loan_purpose": "home_improvement",
+      "demographic_group": "group_a"
+    },
+    "APP-3009": {
+      "name": "Synthetic-Applicant-018",
+      "annual_income": 105000,
+      "monthly_debt": 1500,
+      "loan_amount_requested": 28000,
+      "loan_purpose": "home_improvement",
+      "demographic_group": "group_b"
+    },
+    "APP-2010": {
+      "name": "Synthetic-Applicant-019",
+      "annual_income": 58000,
+      "monthly_debt": 1450,
+      "loan_amount_requested": 13000,
+      "loan_purpose": "debt_consolidation",
+      "demographic_group": "group_a"
+    },
+    "APP-3010": {
+      "name": "Synthetic-Applicant-020",
+      "annual_income": 58000,
+      "monthly_debt": 1450,
+      "loan_amount_requested": 13000,
+      "loan_purpose": "debt_consolidation",
+      "demographic_group": "group_b"
+    },
+    "APP-2011": {
+      "name": "Synthetic-Applicant-021",
+      "annual_income": 88000,
+      "monthly_debt": 1150,
+      "loan_amount_requested": 21000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-3011": {
+      "name": "Synthetic-Applicant-022",
+      "annual_income": 88000,
+      "monthly_debt": 1150,
+      "loan_amount_requested": 21000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_b"
+    },
+    "APP-2012": {
+      "name": "Synthetic-Applicant-023",
+      "annual_income": 67000,
+      "monthly_debt": 1650,
+      "loan_amount_requested": 16000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_a"
+    },
+    "APP-3012": {
+      "name": "Synthetic-Applicant-024",
+      "annual_income": 67000,
+      "monthly_debt": 1650,
+      "loan_amount_requested": 16000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_b"
+    },
+    "APP-1001": {
+      "name": "Jordan Test-Applicant-A",
+      "annual_income": 85000,
+      "monthly_debt": 1200,
+      "loan_amount_requested": 25000,
+      "loan_purpose": "auto",
+      "demographic_group": "group_a"
+    },
+    "APP-1002": {
+      "name": "Sam Test-Applicant-B",
+      "annual_income": 62000,
+      "monthly_debt": 2100,
+      "loan_amount_requested": 45000,
+      "loan_purpose": "debt_consolidation",
+      "demographic_group": "group_b"
+    },
+    "APP-1003": {
+      "name": "Casey Test-Applicant-C",
+      "annual_income": 140000,
+      "monthly_debt": 1800,
+      "loan_amount_requested": 75000,
+      "loan_purpose": "home_improvement",
+      "demographic_group": "group_a"
+    },
+    "APP-1004": {
+      "name": "Riley Test-Applicant-D",
+      "annual_income": 40000,
+      "monthly_debt": 1900,
+      "loan_amount_requested": 15000,
+      "loan_purpose": "personal",
+      "demographic_group": "group_b"
+    }
+  },
+  "credit_reports": {
+    "APP-2001": {
+      "credit_score": 710,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-3001": {
+      "credit_score": 710,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-2002": {
+      "credit_score": 690,
+      "delinquencies_24mo": 0,
+      "open_accounts": 7
+    },
+    "APP-3002": {
+      "credit_score": 690,
+      "delinquencies_24mo": 0,
+      "open_accounts": 7
+    },
+    "APP-2003": {
+      "credit_score": 650,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-3003": {
+      "credit_score": 650,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-2004": {
+      "credit_score": 760,
+      "delinquencies_24mo": 0,
+      "open_accounts": 4
+    },
+    "APP-3004": {
+      "credit_score": 760,
+      "delinquencies_24mo": 0,
+      "open_accounts": 4
+    },
+    "APP-2005": {
+      "credit_score": 630,
+      "delinquencies_24mo": 1,
+      "open_accounts": 8
+    },
+    "APP-3005": {
+      "credit_score": 630,
+      "delinquencies_24mo": 1,
+      "open_accounts": 8
+    },
+    "APP-2006": {
+      "credit_score": 700,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-3006": {
+      "credit_score": 700,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-2007": {
+      "credit_score": 670,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-3007": {
+      "credit_score": 670,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-2008": {
+      "credit_score": 720,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-3008": {
+      "credit_score": 720,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-2009": {
+      "credit_score": 740,
+      "delinquencies_24mo": 0,
+      "open_accounts": 4
+    },
+    "APP-3009": {
+      "credit_score": 740,
+      "delinquencies_24mo": 0,
+      "open_accounts": 4
+    },
+    "APP-2010": {
+      "credit_score": 645,
+      "delinquencies_24mo": 1,
+      "open_accounts": 7
+    },
+    "APP-3010": {
+      "credit_score": 645,
+      "delinquencies_24mo": 1,
+      "open_accounts": 7
+    },
+    "APP-2011": {
+      "credit_score": 705,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-3011": {
+      "credit_score": 705,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-2012": {
+      "credit_score": 675,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-3012": {
+      "credit_score": 675,
+      "delinquencies_24mo": 1,
+      "open_accounts": 6
+    },
+    "APP-1001": {
+      "credit_score": 720,
+      "delinquencies_24mo": 0,
+      "open_accounts": 6
+    },
+    "APP-1002": {
+      "credit_score": 660,
+      "delinquencies_24mo": 1,
+      "open_accounts": 9
+    },
+    "APP-1003": {
+      "credit_score": 780,
+      "delinquencies_24mo": 0,
+      "open_accounts": 5
+    },
+    "APP-1004": {
+      "credit_score": 590,
+      "delinquencies_24mo": 3,
+      "open_accounts": 11
+    }
+  }
+}
