@@ -60,3 +60,23 @@ jobs:
             eval/eval_results.csv
             eval/fair_lending_results.csv
             eval/eval_history.jsonl
+
+  # Multi-agent version (multi_agent/): deterministic tests of the whole graph
+  # with scripted fake models, a real MCP data server, the circuit breaker,
+  # the credit officer pause, per-borrower memory and the case API. No API
+  # keys or AWS credentials needed, so it runs on every push and pull request.
+  multi-agent-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r multi_agent/requirements.txt
+
+      - name: Run multi-agent tests
+        run: python -m pytest multi_agent/tests -v

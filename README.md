@@ -201,6 +201,72 @@ Eval output from inside the CI run itself: Tool-call completeness 1.00, Decision
 
 ![CI eval log output](docs/screenshots/ci-eval-log-output.png)
 
+## Multi-agent version (`multi_agent/`)
+
+A second, independent implementation of the same underwriting job, built as a supervisor with specialist sub-agents. It sits beside the original agent and changes none of its files: `agent.py`, the AWS deployment and both CI-gated evals work exactly as before.
+
+```
+Applicant ID -> [Supervisor: deepagents]  plans with write_todos, reads the borrower's file
+                    |-- task -> income-analyst        get_applicant_profile, calculate_dti
+                    |-- task -> credit-analyst        get_credit_report
+                    |-- task -> fair-lending-reviewer  checks the DRAFT decision (ECOA / Reg B)
+                    |        (all three data tools come from the MCP server, through a circuit breaker)
+                    -> submit_decision  --(policy breach, or data service failing)--> PAUSE: credit officer
+                    -> write /memories/borrower_profile.md  --> PAUSE: approve the memory write
+                    -> grader (another provider) checks the run against a rubric; sends it back if it falls short
+```
+
+| Piece | Module | What it does |
+|---|---|---|
+| MCP data server | `mcp_server.py` | FastMCP server with the three data tools, Pydantic inputs/outputs; the protected-class field never leaves it |
+| MCP client + circuit breaker | `mcp_client.py` | `MultiServerMCPClient` loads the tools; every call goes through a `pybreaker` breaker (opens after 3 failures, 30s reset) |
+| Resilience | `resilience.py` | Model retry with backoff, fallback to an OpenAI model, tool retry that ends in `DATA UNAVAILABLE` instead of a crash |
+| Specialists | `subagents.py` | income-analyst, credit-analyst, fair-lending-reviewer; each gets only its tools and may not write borrower memory |
+| Supervisor | `supervisor.py` | `create_deep_agent` with planning, `RubricMiddleware` grader, call limit, the pauses, and `submit_decision` |
+| Policy check | `policy.py` | Same hard limits as `config.py` (a test fails if they drift); reads the file from the MCP server, not the conversation, and sends the case to the officer if it can't check it |
+| Memory | `memory.py` | Checkpointer per case (paused cases survive a restart) and a store with one namespace per borrower |
+| Case runner | `cases.py` | Runs a case and answers pauses (keyboard or scripted officer) |
+| API | `api.py` | FastAPI: API-key roles (intake / officer), `slowapi` rate limits, audit trail from the checkpointer |
+
+Models: `claude-sonnet-4-5` as the main model, `gpt-4.1` as grader and fallback (change with `MAIN_MODEL`, `GRADER_MODEL`, `FALLBACK_MODEL`).
+
+### Running it
+
+```bash
+pip install -r multi_agent/requirements.txt
+export ANTHROPIC_API_KEY=...  OPENAI_API_KEY=...
+
+# The four demo applicants (starts the MCP server in-process; a scripted officer answers pauses)
+python -m multi_agent.run_demo
+python -m multi_agent.run_demo --interactive     # you are the credit officer
+python -m multi_agent.run_demo --outage-drill    # then stop the data service: the case escalates to a human
+
+# The API: terminal 1 runs it, terminal 2 plays intake and officer
+python -m multi_agent.api --with-mcp-server
+python -m multi_agent.api_demo APP-1003
+```
+
+Memory is kept in `multi_agent/.state/` (`cases.db`, `borrowers.db`). Delete that folder to start fresh; otherwise an applicant from an earlier run comes back as a repeat borrower, and the supervisor lists what changed.
+
+### Tests
+
+```bash
+python -m pytest multi_agent/tests -v
+```
+
+These run the whole graph with scripted fake models (no API keys, no cost): a real MCP server, the breaker opening when the server goes down, the officer pause on a policy breach and during an outage, the fallback model taking over when the main provider is down, per-borrower memory, and the full API flow (401/403/409/422/429). They test the plumbing, not the model's judgment. They run in CI as the `multi-agent-tests` job.
+
+### Demo shortcuts and what to use in production
+
+- **SQLite checkpointer and store**: Postgres.
+- **API keys from environment variables, with demo defaults**: keys from a secrets manager with no defaults, or the bank's identity provider (OAuth/SSO) for officer sign-in.
+- **Rate limits held in process memory**: a shared backend such as Redis, so limits hold across several API instances.
+- **Circuit breaker state held in process memory**: shared breaker state (pybreaker supports Redis) when the agent runs on several instances.
+- **MCP server on localhost with no auth**: authentication on the MCP endpoint (OAuth or mTLS), deployed as its own service.
+- **Applicant data from a JSON file** (exported from `data_seed.py`): the MCP server reads the system of record (e.g. the DynamoDB tables the original agent uses).
+- **Scripted officer in `run_demo.py` / `api_demo.py`**: a real review screen calling `POST /cases/{id}/decisions`.
+- **Evals**: the original agent's CI evals (golden set, Four-Fifths Rule) run against the original agent only; the multi-agent version is covered by the fake-model tests above.
+
 ## Scope
 
 This project demonstrates domain-routed agentic decision-making, deterministic guardrail enforcement, and CI-gated evaluation across both safety and fairness dimensions — using synthetic applicant data (no real credit bureau integration or document verification, by design, for a demonstration system). Guardrail thresholds ($50k loan ceiling, 43% DTI, 680 credit score) are illustrative policy values, not sourced from a specific institution.
