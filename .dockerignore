@@ -1,0 +1,13 @@
+venv
+.git
+.github
+terraform
+docs
+eval
+**/__pycache__
+**/.state
+**/tests
+.env*
+.pytest_cache
+*.txt
+!requirements.txt

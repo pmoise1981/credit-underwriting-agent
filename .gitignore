@@ -4,3 +4,7 @@ __pycache__/
 .env
 multi_agent/.state/
 .pytest_cache/
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

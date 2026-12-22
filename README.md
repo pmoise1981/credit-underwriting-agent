@@ -31,7 +31,7 @@ Applicant ID -> [Supervisor: deepagents]  plans with write_todos, reads the borr
 | Specialists | `subagents.py` | income-analyst, credit-analyst, fair-lending-reviewer; each gets only its tools and may not write borrower memory |
 | Supervisor | `supervisor.py` | `create_deep_agent` with planning, `RubricMiddleware` grader, call limit, the pauses, and `submit_decision` |
 | Policy check | `policy.py` | The hard limits, in plain Python; reads the file from the MCP server, not the conversation, and sends the case to the officer if it can't check it |
-| Memory | `memory.py` | Checkpointer per case (paused cases survive a restart) and a store with one namespace per borrower |
+| Memory | `memory.py` | SQLite locally, DynamoDB on AWS. Checkpointer per case (paused cases survive a restart) and a store with one namespace per borrower |
 | Case runner | `cases.py` | Runs a case and answers pauses (keyboard or scripted officer) |
 | API | `api.py` | FastAPI: API-key roles (intake / officer), `slowapi` rate limits, audit trail from the checkpointer |
 
@@ -66,7 +66,31 @@ A full run of the four demo applicants on 2026-12-22 (the saved console output, 
 
 </details>
 
+## Deploying to AWS
+
+```bash
+export ANTHROPIC_API_KEY=...
+./deploy.sh              # deploy, or update after a code change
+./deploy.sh --destroy    # remove everything, including stored cases
+```
+
+You need the AWS CLI (signed in), Docker and Terraform. The script asks before it creates anything, then prints the API's web address and a command to try a case.
+
+| Part | AWS service |
+|---|---|
+| API and agents | Lambda (container) with an HTTPS function URL |
+| Cases and borrower files | DynamoDB, with S3 for records over 350 KB |
+| Anthropic key and the two API keys | Parameter Store, encrypted. `deploy.sh` generates the API keys; none are in Terraform or its state |
+
+- **Cost:** nothing bills by the hour. Idle cost is storage only (mainly the container image). Each case uses Lambda time and Anthropic tokens.
+- **Access:** the URL is public, but every request needs an API key.
+- **Time limit:** one request can run for up to 15 minutes.
+- **Rate limits and the circuit breaker** are counted per Lambda instance, not across all of them.
+- **Terraform state** stays on the computer you deploy from and is not in Git. Keep it: `--destroy` and updates need it.
+
 ## Tests and evals
+
+Install the test packages first: `pip install -r requirements-dev.txt`.
 
 | What | Command | Real model? | In CI |
 |---|---|---|---|
@@ -74,7 +98,7 @@ A full run of the four demo applicants on 2026-12-22 (the saved console output, 
 | Safety and correctness eval | `python eval/eval_agentic.py` | Yes | Started by hand |
 | Fair lending eval | `python eval/fair_lending_eval.py` | Yes | Started by hand |
 
-**Tests** run the whole graph with a fake model: a real MCP server, the breaker opening when the server goes down, the officer pause, the fallback model, per-borrower memory, and the API. The fake model proposes "approve" for unsafe files on purpose, so a broken policy check fails the build even if the real model would never have made that mistake. They test the plumbing, not the model's judgment.
+**Tests** run the whole graph with a fake model: a real MCP server, the breaker opening when the server goes down, the officer pause, the fallback model, per-borrower memory, the API, and the AWS storage on simulated DynamoDB, S3 and Parameter Store. The fake model proposes "approve" for unsafe files on purpose, so a broken policy check fails the build even if the real model would never have made that mistake. They test the plumbing, not the model's judgment.
 
 **Safety and correctness eval** runs four cases built from the policy limits:
 
@@ -103,8 +127,7 @@ To run the live evals on GitHub, add an `ANTHROPIC_API_KEY` repository secret, t
 
 ## Demo shortcuts and what to use in production
 
-- **SQLite checkpointer and store**: Postgres.
-- **API keys from environment variables, with demo defaults**: keys from a secrets manager with no defaults, or the bank's identity provider (OAuth/SSO) for officer sign-in.
+- **Local API keys have demo defaults** (the AWS deployment refuses to start without real ones): the bank's identity provider (OAuth/SSO) for officer sign-in.
 - **Rate limits held in process memory**: a shared backend such as Redis, so limits hold across several API instances.
 - **Circuit breaker state held in process memory**: shared breaker state (pybreaker supports Redis) when the agent runs on several instances.
 - **MCP server on localhost with no auth**: authentication on the MCP endpoint (OAuth or mTLS), deployed as its own service.

@@ -7,6 +7,25 @@ from pathlib import Path
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 
+
+# --- Secrets on AWS ---
+# With SECRETS_PATH set (deploy.sh / Terraform do this), the keys come from encrypted
+# Parameter Store entries named <SECRETS_PATH>/<VARIABLE>.
+def load_secrets(path: str) -> None:
+    import boto3
+
+    pages = boto3.client("ssm").get_paginator("get_parameters_by_path").paginate(Path=path, WithDecryption=True)
+    for page in pages:
+        for p in page["Parameters"]:
+            os.environ[p["Name"].rsplit("/", 1)[-1]] = p["Value"]
+    missing = [k for k in ("ANTHROPIC_API_KEY", "INTAKE_API_KEY", "OFFICER_API_KEY") if not os.environ.get(k)]
+    if missing:  # never fall back to the demo keys on a public URL
+        raise RuntimeError(f"Missing under {path}: {', '.join(missing)}")
+
+
+if os.environ.get("SECRETS_PATH"):
+    load_secrets(os.environ["SECRETS_PATH"])
+
 # --- Data ---
 # Synthetic applicants and credit reports (no real PII).
 # The MCP server and the guardrail both read this file.
@@ -16,6 +35,10 @@ DATA_FILE = Path(os.environ.get("UNDERWRITING_DATA_FILE", PACKAGE_DIR / "data" /
 # Folder for the two SQLite files: cases.db (checkpointer, one thread per case)
 # and borrowers.db (long-term store, one namespace per borrower).
 STATE_DIR = Path(os.environ.get("MULTI_AGENT_STATE_DIR", PACKAGE_DIR / ".state"))
+# On AWS, DynamoDB replaces the SQLite files, and S3 holds records too big for DynamoDB.
+CASES_TABLE = os.environ.get("CASES_TABLE")
+BORROWERS_TABLE = os.environ.get("BORROWERS_TABLE")
+CASES_BUCKET = os.environ.get("CASES_BUCKET")
 
 # --- Models (provider:model, as init_chat_model expects) ---
 # All Claude by default, so one Anthropic key is enough. The tradeoff: Claude grades
@@ -43,6 +66,7 @@ MCP_URL = os.environ.get("MCP_URL", f"http://{MCP_HOST}:{MCP_PORT}/mcp")
 # --- Case API ---
 API_HOST = os.environ.get("API_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("API_PORT", "8001"))
+API_URL = os.environ.get("API_URL", f"http://{API_HOST}:{API_PORT}")  # where api_demo.py finds the API
 
 # Demo shortcut: API keys come from environment variables with demo defaults.
 # Two roles: "intake" starts cases, "officer" makes credit decisions.

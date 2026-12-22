@@ -9,7 +9,7 @@ import requests
 
 from . import settings
 
-BASE = f"http://{settings.API_HOST}:{settings.API_PORT}"
+BASE = settings.API_URL
 INTAKE = {"X-API-Key": settings.INTAKE_API_KEY}
 OFFICER = {"X-API-Key": settings.OFFICER_API_KEY}
 

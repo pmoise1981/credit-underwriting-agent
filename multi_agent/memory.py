@@ -5,7 +5,7 @@
 #   store        (borrowers.db) - the /memories/ files, one namespace per borrower, so
 #                                 a repeat borrower's earlier file comes back
 #
-# Demo shortcut: SQLite on local disk. Two separate files, because SQLite allows
+# On AWS (CASES_TABLE set) both are DynamoDB tables. Locally: SQLite on disk. Two separate files, because SQLite allows
 # one writer per file and both write during a case.
 import sqlite3
 from dataclasses import dataclass
@@ -14,6 +14,8 @@ from pathlib import Path
 from deepagents.backends import CompositeBackend, StateBackend, StoreBackend
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.store.sqlite import SqliteStore
+
+from . import settings
 
 
 @dataclass
@@ -29,8 +31,25 @@ def _connect(path: Path) -> sqlite3.Connection:
     return sqlite3.connect(path, check_same_thread=False, isolation_level=None)
 
 
+def _open_dynamodb():
+    # Terraform creates the tables; imported here so local runs never need AWS
+    import boto3
+    from langgraph_checkpoint_aws import DynamoDBSaver, DynamoDBStore
+
+    session = boto3.Session()
+    checkpointer = DynamoDBSaver(
+        settings.CASES_TABLE,
+        session=session,
+        s3_offload_config={"bucket_name": settings.CASES_BUCKET},
+        consistent_read=True,  # an officer's answer must see the pause that was just saved
+    )
+    return checkpointer, DynamoDBStore(settings.BORROWERS_TABLE, boto3_session=session)
+
+
 def open_memory(state_dir: Path):
-    """Return (checkpointer, store), creating the SQLite files if needed."""
+    """Return (checkpointer, store): DynamoDB if configured, else SQLite files in state_dir."""
+    if settings.CASES_TABLE:
+        return _open_dynamodb()
     state_dir.mkdir(parents=True, exist_ok=True)
     checkpointer = SqliteSaver(_connect(state_dir / "cases.db"))
     store = SqliteStore(_connect(state_dir / "borrowers.db"))
