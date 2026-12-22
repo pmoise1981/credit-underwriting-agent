@@ -246,6 +246,14 @@ python -m multi_agent.api --with-mcp-server
 python -m multi_agent.api_demo APP-1003
 ```
 
+A full run of the four demo applicants on 2026-12-22 (the saved console output, rendered as an image). This run used `claude-sonnet-5-6` for all three roles through `GRADER_MODEL` and `FALLBACK_MODEL`, so the OpenAI grader and fallback were not exercised:
+
+<details><summary>Show the demo run</summary>
+
+![Multi-agent demo run](docs/screenshots/multi-agent-demo-run.png)
+
+</details>
+
 Memory is kept in `multi_agent/.state/` (`cases.db`, `borrowers.db`). Delete that folder to start fresh; otherwise an applicant from an earlier run comes back as a repeat borrower, and the supervisor lists what changed.
 
 ### Tests
