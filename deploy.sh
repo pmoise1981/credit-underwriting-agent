@@ -2,6 +2,12 @@
 # Full deploy sequence. Requires: AWS CLI configured, Docker running, Terraform installed.
 set -euo pipefail
 
+# This script, the Dockerfile, lambda_handler.py and terraform/ were built for the earlier
+# single-agent version. They have not been adapted to the multi-agent system, so stop here
+# instead of half-creating AWS resources.
+echo "AWS deployment is not available for the multi-agent system yet. See README.md." >&2
+exit 1
+
 cd "$(dirname "$0")"
 
 echo "== 1/4: Provisioning ECR repo =="

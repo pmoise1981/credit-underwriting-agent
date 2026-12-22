@@ -1,9 +1,9 @@
-# Runs the agentic eval suite automatically on every push and pull request.
-# If eval_agentic.py exits non-zero (a guardrail failure or a score below
-# threshold), this workflow fails, which GitHub can be configured to use as
-# a required check — blocking the merge of a change that regresses agent
-# safety or quality. This is the actual "automatic eval test" deliverable:
-# evaluation as a continuous gate, not a script you remember to run by hand.
+# tests:      deterministic tests of the whole system with scripted fake models
+#             (real MCP server, breaker, policy check, officer pause, memory, API).
+#             No keys, no cost. Runs on every push and pull request.
+# live-evals: the safety and fair-lending evals against the real model. They cost
+#             tokens and need the ANTHROPIC_API_KEY repository secret, so they run
+#             only when started by hand (Actions > Agent Evaluation > Run workflow).
 name: Agent Evaluation
 
 on:
@@ -11,9 +11,10 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
 
 jobs:
-  eval:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,36 +27,37 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run deterministic unit tests
-        run: python -m pytest eval/ -v
+      - name: Run tests
+        run: python -m pytest multi_agent/tests eval -v
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+  live-evals:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
+          python-version: "3.12"
 
-      - name: Seed synthetic test data
-        run: python data_seed.py
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run safety and correctness eval
+        run: python eval/eval_agentic.py
 
       - name: Run fair lending disparity eval
+        if: always()
         run: python eval/fair_lending_eval.py
-
-      - name: Run agentic eval suite
-        run: python eval/eval_agentic.py
 
       - name: Upload eval results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-results
-          # eval_history.jsonl included so each run's appended entry is
-          # inspectable — note this is a per-run snapshot, not a persisted
-          # cross-run store: the workflow doesn't commit the file back, so an
-          # actual multi-commit trend requires committing new entries to the
-          # repo (as the two current entries were) or writing history to
-          # storage external to the runner.
           path: |
             eval/eval_results.csv
             eval/fair_lending_results.csv
