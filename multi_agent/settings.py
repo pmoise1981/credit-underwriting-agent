@@ -20,7 +20,7 @@ STATE_DIR = Path(os.environ.get("MULTI_AGENT_STATE_DIR", PACKAGE_DIR / ".state")
 # --- Models (provider:model, as init_chat_model expects) ---
 # Main model and grader come from different providers, so the grader is not
 # checking its own work. The fallback covers a full Anthropic outage.
-MAIN_MODEL = os.environ.get("MAIN_MODEL", "anthropic:claude-sonnet-4-5")
+MAIN_MODEL = os.environ.get("MAIN_MODEL", "anthropic:claude-sonnet-5-6")
 GRADER_MODEL = os.environ.get("GRADER_MODEL", "openai:gpt-4.1")
 FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "openai:gpt-4.1")
 

@@ -105,6 +105,13 @@ def build_supervisor(*, main_model, grader_model, fallback_model, data: DataServ
     )
 
 
+def load_model(name: str):
+    """Load a provider:model. Current Claude models reject a non-default temperature, so only others get 0."""
+    if name.startswith("anthropic:"):
+        return init_chat_model(name)
+    return init_chat_model(name, temperature=0)
+
+
 class UnderwritingSystem:
     """Everything a case needs, built from settings: MCP client, memory, models, agent.
 
@@ -117,9 +124,9 @@ class UnderwritingSystem:
         self.data = DataService(mcp_url)
         self.checkpointer, self.store = open_memory(state_dir)
         self.agent = build_supervisor(
-            main_model=main_model or init_chat_model(settings.MAIN_MODEL, temperature=0),
-            grader_model=grader_model or init_chat_model(settings.GRADER_MODEL, temperature=0),
-            fallback_model=fallback_model or init_chat_model(settings.FALLBACK_MODEL, temperature=0),
+            main_model=main_model or load_model(settings.MAIN_MODEL),
+            grader_model=grader_model or load_model(settings.GRADER_MODEL),
+            fallback_model=fallback_model or load_model(settings.FALLBACK_MODEL),
             data=self.data,
             checkpointer=self.checkpointer,
             store=self.store,

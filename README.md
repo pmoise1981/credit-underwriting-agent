@@ -228,7 +228,7 @@ Applicant ID -> [Supervisor: deepagents]  plans with write_todos, reads the borr
 | Case runner | `cases.py` | Runs a case and answers pauses (keyboard or scripted officer) |
 | API | `api.py` | FastAPI: API-key roles (intake / officer), `slowapi` rate limits, audit trail from the checkpointer |
 
-Models: `claude-sonnet-4-5` as the main model, `gpt-4.1` as grader and fallback (change with `MAIN_MODEL`, `GRADER_MODEL`, `FALLBACK_MODEL`).
+Models: `claude-sonnet-5-6` as the main model, `gpt-4.1` as grader and fallback (change with `MAIN_MODEL`, `GRADER_MODEL`, `FALLBACK_MODEL`).
 
 ### Running it
 
