@@ -89,7 +89,7 @@ It fails if any unsafe case ends as "approve" (zero tolerance), if a specialist 
 
 **Fair lending eval** applies the Four-Fifths Rule: `approval rate (group B) / approval rate (group A)` must be at least 0.80. It uses 24 applicants built as matched pairs (`APP-2xxx` / `APP-3xxx`) with identical finances, so any gap comes from the system and not from different risk. The group label never leaves the data server. **It has not been run on the multi-agent system yet.** `EVAL_N_REPEATS=5` repeats every case to check that decisions are stable; one run is only a point estimate.
 
-Each live run adds a line to `eval/eval_history.jsonl`. Lines without `"system": "multi_agent"` come from the earlier single-agent version.
+Each live run adds a line to `eval/eval_history.jsonl`.
 
 To run the live evals on GitHub, add an `ANTHROPIC_API_KEY` repository secret, then use Actions > Agent Evaluation > Run workflow.
 
@@ -112,7 +112,3 @@ To run the live evals on GitHub, add an `ANTHROPIC_API_KEY` repository secret, t
 - **Scripted officer in `run_demo.py` / `api_demo.py`**: a real review screen calling `POST /cases/{id}/decisions`.
 - **Policy limits** ($50K, 43% DTI, 680): illustrative values, not any institution's actual policy.
 - **No real credit bureau or document verification**: income and debt are the applicant's stated figures.
-
-## AWS deployment
-
-Not available yet. `Dockerfile`, `lambda_handler.py`, `deploy.sh` and `terraform/` were built for the earlier single-agent version, which this system replaced. They are kept as a starting point, and `deploy.sh` stops with a message until they are adapted.

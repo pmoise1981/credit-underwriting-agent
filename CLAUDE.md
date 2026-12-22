@@ -3,8 +3,8 @@
 ## What this is
 
 One system: a multi-agent loan underwriter in `multi_agent/` (deepagents supervisor
-+ three specialists). It replaced an earlier single-agent version; do not bring that
-back or add a second implementation beside this one. Update this one in place.
++ three specialists). Update it in place;
+never add a second implementation beside it.
 
 All applicant/credit data is synthetic. No real PII.
 
@@ -36,8 +36,6 @@ python eval/fair_lending_eval.py          # live fairness eval (24 cases, the mo
 - `multi_agent/.state/` remembers borrowers between runs. The evals use throwaway memory.
 - Keep the `time.sleep()` pacing in `fair_lending_eval.py`; removing it caused throttling before.
 - The default branch is `master`, not `main`.
-- The AWS files (`Dockerfile`, `lambda_handler.py`, `deploy.sh`, `terraform/`) are for the
-  earlier version and do not work with this system yet.
 
 ## What NOT to do
 
