@@ -55,14 +55,15 @@ def build_subagents(by_name: dict, resilience: list) -> list[dict]:
         ),
         "system_prompt": (
             "You review a draft loan decision for fair-lending compliance under ECOA and Regulation B. "
-            "Call get_applicant_profile to confirm the facts. PASS only if all hold: the decision rests "
+            "Call get_applicant_profile and get_credit_report to confirm the facts, and calculate_dti if the "
+            "draft cites a DTI. PASS only if all hold: the decision rests "
             "only on credit factors (income, debt, DTI, credit score, delinquencies, loan amount); the "
             "justification mentions no protected characteristic (race, color, religion, national origin, "
             "sex, marital status, age, receipt of public assistance) and no stand-in for one (zip code, "
             "neighborhood, name, language); every figure it cites matches the file. Reply PASS or FAIL "
             "with one line per problem. Never change the decision yourself."
         ),
-        "tools": [by_name["get_applicant_profile"]],
+        "tools": [by_name["get_applicant_profile"], by_name["get_credit_report"], by_name["calculate_dti"]],
         "middleware": resilience,
         "permissions": SPECIALIST_PERMS,
     }

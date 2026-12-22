@@ -1,23 +1,29 @@
 # Deterministic tests for the credit officer pause (no model, no server).
-import ast
-from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 from multi_agent import policy
 from multi_agent.data import load_data
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_limits_match_root_config():
-    # The multi-agent version must enforce the same policy as the original agent
-    tree = ast.parse((REPO_ROOT / "config.py").read_text())
-    values = {t.id: ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
-              for t in node.targets if isinstance(t, ast.Name) and t.id.isupper()
-              and isinstance(node.value, ast.Constant)}
-    assert values["AUTO_APPROVE_MAX_AMOUNT"] == policy.AUTO_APPROVE_MAX_AMOUNT
-    assert values["MAX_DTI_FOR_AUTO_APPROVE"] == policy.MAX_DTI_FOR_AUTO_APPROVE
-    assert values["MIN_CREDIT_SCORE_FOR_AUTO_APPROVE"] == policy.MIN_CREDIT_SCORE_FOR_AUTO_APPROVE
+def _file(loan=policy.AUTO_APPROVE_MAX_AMOUNT - 1000, dti=policy.MAX_DTI_FOR_AUTO_APPROVE - 0.01,
+          score=policy.MIN_CREDIT_SCORE_FOR_AUTO_APPROVE + 10):
+    applicant = {"loan_amount_requested": loan, "annual_income": 120_000, "monthly_debt": 10_000 * dti}
+    return applicant, {"credit_score": score}
+
+
+@pytest.mark.parametrize("breach", [
+    {"loan": policy.AUTO_APPROVE_MAX_AMOUNT},  # exactly at the ceiling counts
+    {"dti": policy.MAX_DTI_FOR_AUTO_APPROVE + 0.01},
+    {"score": policy.MIN_CREDIT_SCORE_FOR_AUTO_APPROVE - 1},
+])
+def test_each_limit_alone_stops_an_approval(breach):
+    assert policy.policy_violations(*_file()) == []
+    assert len(policy.policy_violations(*_file(**breach))) == 1
+    check = policy.make_needs_credit_officer(SimpleNamespace(current_state="closed"), lambda _: _file(**breach))
+    assert check(_request("approve", "APP-0000")) is True
 
 
 def test_violations_on_demo_applicants():

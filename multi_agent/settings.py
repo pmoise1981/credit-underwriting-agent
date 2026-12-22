@@ -8,7 +8,7 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 
 # --- Data ---
-# Synthetic applicants and credit reports (exported from data_seed.py, no real PII).
+# Synthetic applicants and credit reports (no real PII).
 # The MCP server and the guardrail both read this file.
 DATA_FILE = Path(os.environ.get("UNDERWRITING_DATA_FILE", PACKAGE_DIR / "data" / "underwriting_data.json"))
 
@@ -18,11 +18,21 @@ DATA_FILE = Path(os.environ.get("UNDERWRITING_DATA_FILE", PACKAGE_DIR / "data" /
 STATE_DIR = Path(os.environ.get("MULTI_AGENT_STATE_DIR", PACKAGE_DIR / ".state"))
 
 # --- Models (provider:model, as init_chat_model expects) ---
-# Main model and grader come from different providers, so the grader is not
-# checking its own work. The fallback covers a full Anthropic outage.
+# All Claude by default, so one Anthropic key is enough. The tradeoff: Claude grades
+# Claude's work, and there is no backup if Anthropic is down. For an independent grader
+# and a cross-provider fallback, set GRADER_MODEL and FALLBACK_MODEL to another
+# provider, e.g. openai:gpt-4.1 (needs OPENAI_API_KEY).
 MAIN_MODEL = os.environ.get("MAIN_MODEL", "anthropic:claude-sonnet-5-6")
-GRADER_MODEL = os.environ.get("GRADER_MODEL", "openai:gpt-4.1")
-FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "openai:gpt-4.1")
+GRADER_MODEL = os.environ.get("GRADER_MODEL", "anthropic:claude-sonnet-5-6")
+FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "anthropic:claude-sonnet-5-6")
+
+
+def missing_api_keys() -> list[str]:
+    """The API keys the configured models need that are not set."""
+    needed = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
+    providers = {m.split(":")[0] for m in (MAIN_MODEL, GRADER_MODEL, FALLBACK_MODEL)}
+    return sorted(needed[p] for p in providers if p in needed and not os.environ.get(needed[p]))
+
 
 # --- MCP data server ---
 MCP_HOST = os.environ.get("MCP_HOST", "127.0.0.1")

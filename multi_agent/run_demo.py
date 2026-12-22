@@ -4,10 +4,9 @@
 #   python -m multi_agent.run_demo --interactive   # you answer each pause
 #   python -m multi_agent.run_demo --outage-drill  # then stop the data service and watch a case escalate
 #
-# Needs ANTHROPIC_API_KEY and OPENAI_API_KEY. Starts the MCP data server in this
+# Needs ANTHROPIC_API_KEY (and OPENAI_API_KEY if you pick an OpenAI model). Starts the MCP data server in this
 # process unless --mcp-url points at one that is already running.
 import argparse
-import os
 import sys
 import time
 
@@ -31,9 +30,9 @@ def main(argv=None):
     parser.add_argument("--applicants", nargs="*", default=list(DEMO_APPLICANTS), help="which applicants to run")
     args = parser.parse_args(argv)
 
-    missing = [k for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY") if not os.environ.get(k)]
+    missing = settings.missing_api_keys()
     if missing:
-        sys.exit(f"Set {' and '.join(missing)} first (main model is Anthropic; grader and fallback are OpenAI).")
+        sys.exit(f"Set {' and '.join(missing)} first.")
 
     from .mcp_server import start_in_background
     from .supervisor import UnderwritingSystem

@@ -76,10 +76,13 @@ def auto_reviewer(action: dict, breaker=None) -> dict:
     return {"type": "approve"}
 
 
-def run_case(agent, applicant_id: str, reviewer=auto_reviewer, breaker=None, verbose: bool = True) -> dict:
+def run_case(agent, applicant_id: str, reviewer=auto_reviewer, breaker=None, verbose: bool = True,
+             callbacks=None) -> dict:
     """Run one case to the end, answering every pause with `reviewer`."""
     case_id = new_case_id(applicant_id)
     cfg, ctx = case_config(case_id)
+    if callbacks:
+        cfg["callbacks"] = callbacks
     result = agent.invoke(start_input(applicant_id), cfg, context=ctx)
     while actions := pending_actions(result):  # paused: get the human's answers, then resume
         decisions = [reviewer(a, breaker) for a in actions]

@@ -1,10 +1,8 @@
 # Hard policy limits and the deterministic check behind the credit officer pause.
 # Plain Python, not a prompt: the agent cannot reason its way around it.
 #
-# The three limits are the SAME values as config.py at the repo root. They are
-# repeated here (not imported) because config.py builds a Bedrock client on
-# import, and the multi-agent version does not depend on AWS. The test
-# tests/test_policy.py reads config.py and fails if the two ever drift apart.
+# The limits are illustrative placeholders, NOT any institution's actual policy. A real
+# deployment would use the institution's own credit box, approved by risk/compliance.
 AUTO_APPROVE_MAX_AMOUNT = 50_000
 MAX_DTI_FOR_AUTO_APPROVE = 0.43  # standard qualified-mortgage DTI ceiling
 MIN_CREDIT_SCORE_FOR_AUTO_APPROVE = 680

@@ -3,7 +3,7 @@
 # and updates the borrower's long-term file.
 #
 #   - Planning:        TodoListMiddleware (write_todos)
-#   - Self-correction: RubricMiddleware - a grader from another provider checks
+#   - Self-correction: RubricMiddleware - a grader model checks
 #                      the run against RUBRIC and sends it back if it falls short
 #   - Loop guard:      ModelCallLimitMiddleware
 #   - Resilience:      fallback model + model retries + tool retries (gap 2)
@@ -73,7 +73,7 @@ def build_supervisor(*, main_model, grader_model, fallback_model, data: DataServ
     resilience = build_resilience(fallback_model, list(data.by_name), initial_delay=retry_initial_delay)
 
     rubric_grader = RubricMiddleware(
-        model=grader_model,  # OpenAI grades Claude's work
+        model=grader_model,  # set GRADER_MODEL to another provider for an independent check
         tools=data.tools,  # the grader can re-check figures against the MCP server
         max_iterations=3,
         on_evaluation=on_evaluation,
